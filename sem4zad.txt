@@ -1,0 +1,323 @@
+
+
+#include <stdio.h>
+#include <stdlib.h>
+
+
+int isPrime(int x) {
+    if(x < 2) return 0;
+    for(int i = 2; i * i <= x; i++) {
+        if(x % i == 0) return 0;
+    }
+    return 1;
+}
+
+
+void zad1() {
+    int n, m;
+    printf("Enter rows and cols: ");
+    scanf("%d %d", &n, &m);
+
+    int a[n][m];
+
+    printf("Enter matrix:\n");
+    for(int i = 0; i < n; i++)
+        for(int j = 0; j < m; j++)
+            scanf("%d", &a[i][j]);
+
+    int rowsOK = 1, colsOK = 1;
+
+    // редове нарастващи
+    for(int i = 0; i < n; i++)
+        for(int j = 0; j < m-1; j++)
+            if(a[i][j] > a[i][j+1])
+                rowsOK = 0;
+
+    // колони намаляващи
+    for(int j = 0; j < m; j++)
+        for(int i = 0; i < n-1; i++)
+            if(a[i][j] < a[i+1][j])
+                colsOK = 0;
+
+    if(rowsOK && colsOK)
+        printf("OK\n");
+    else
+        printf("NOT OK\n");
+}
+
+
+void zad2() {
+    int n, m;
+    scanf("%d %d", &n, &m);
+
+    int a[n][m];
+
+    for(int i = 0; i < n; i++)
+        for(int j = 0; j < m; j++)
+            scanf("%d", &a[i][j]);
+
+    int dx[] = {-1,-1,-1,0,0,1,1,1};
+    int dy[] = {-1,0,1,-1,1,-1,0,1};
+
+    int maxSum = -1000000;
+    int best = a[0][0];
+
+    for(int i = 0; i < n; i++) {
+        for(int j = 0; j < m; j++) {
+
+            int sum = 0;
+
+            for(int k = 0; k < 8; k++) {
+                int ni = i + dx[k];
+                int nj = j + dy[k];
+
+                if(ni >= 0 && ni < n && nj >= 0 && nj < m)
+                    sum += a[ni][nj];
+            }
+
+            if(sum > maxSum) {
+                maxSum = sum;
+                best = a[i][j];
+            }
+        }
+    }
+
+    printf("Element: %d\n", best);
+    printf("Sum: %d\n", maxSum);
+}
+
+
+void zad3() {
+    int n, m;
+    scanf("%d %d", &n, &m);
+
+    int a[n][m];
+
+    for(int i = 0; i < n; i++)
+        for(int j = 0; j < m; j++)
+            scanf("%d", &a[i][j]);
+
+    int min = a[0][0], max = a[0][0];
+    int minRow = 0, maxRow = 0;
+
+    for(int i = 0; i < n; i++)
+        for(int j = 0; j < m; j++) {
+            if(a[i][j] < min) {
+                min = a[i][j];
+                minRow = i;
+            }
+            if(a[i][j] > max) {
+                max = a[i][j];
+                maxRow = i;
+            }
+        }
+
+    // размяна
+    for(int j = 0; j < m; j++) {
+        int temp = a[minRow][j];
+        a[minRow][j] = a[maxRow][j];
+        a[maxRow][j] = temp;
+    }
+
+    for(int i = 0; i < n; i++) {
+        for(int j = 0; j < m; j++)
+            printf("%d ", a[i][j]);
+        printf("\n");
+    }
+}
+
+
+void zad4() {
+    int n, m;
+    scanf("%d %d", &n, &m);
+
+    int friends[n+1];
+
+    for(int i = 1; i <= n; i++)
+        friends[i] = 0;
+
+    for(int i = 0; i < m; i++) {
+        int u, v;
+        scanf("%d %d", &u, &v);
+
+        friends[u]++;
+        friends[v]++;
+    }
+
+    int person;
+    scanf("%d", &person);
+
+    printf("Friends: %d\n", friends[person]);
+}
+
+
+void zad5() {
+    int *arr = NULL;
+    int size = 0;
+
+    int command, x;
+
+    while(1) {
+        scanf("%d", &command);
+        if(command == 0) break;
+
+        scanf("%d", &x);
+
+        if(command == 1) { // add
+            size++;
+            arr = realloc(arr, size * sizeof(int));
+            arr[size-1] = x;
+        }
+        else if(command == 2) { // delete
+            int newSize = 0;
+            for(int i = 0; i < size; i++)
+                if(arr[i] != x)
+                    arr[newSize++] = arr[i];
+
+            size = newSize;
+            arr = realloc(arr, size * sizeof(int));
+        }
+        else if(command == 3) { // smallest
+            if(x > size || x <= 0) {
+                printf("Invalid\n");
+                continue;
+            }
+
+            // сортиране
+            for(int i = 0; i < size-1; i++)
+                for(int j = 0; j < size-i-1; j++)
+                    if(arr[j] > arr[j+1]) {
+                        int t = arr[j];
+                        arr[j] = arr[j+1];
+                        arr[j+1] = t;
+                    }
+
+            printf("%d\n", arr[x-1]);
+        }
+    }
+
+    free(arr);
+}
+
+
+void zad6() {
+    int n;
+    scanf("%d", &n);
+
+    int *arr = malloc(n * sizeof(int));
+
+    for(int i = 0; i < n; i++)
+        scanf("%d", &arr[i]);
+
+    int *primes = NULL, *non = NULL;
+    int pc = 0, nc = 0;
+
+    for(int i = 0; i < n; i++) {
+        if(isPrime(arr[i])) {
+            pc++;
+            primes = realloc(primes, pc * sizeof(int));
+            primes[pc-1] = arr[i];
+        } else {
+            nc++;
+            non = realloc(non, nc * sizeof(int));
+            non[nc-1] = arr[i];
+        }
+    }
+
+    printf("Non-prime:\n");
+    for(int i = 0; i < nc; i++)
+        printf("%d ", non[i]);
+
+    printf("\nPrime:\n");
+    for(int i = 0; i < pc; i++)
+        printf("%d ", primes[i]);
+
+    free(arr);
+    free(primes);
+    free(non);
+}
+
+
+void zad7() {
+    int n, m;
+    scanf("%d %d", &n, &m);
+
+    int a[n][m];
+
+    for(int i = 0; i < n; i++)
+        for(int j = 0; j < m; j++)
+            scanf("%d", &a[i][j]);
+
+    int minSum = 1000000;
+
+    for(int i = 0; i < n-2; i++)
+        for(int j = 0; j < m-2; j++) {
+
+            int sum = 0;
+
+            for(int x = i; x < i+3; x++)
+                for(int y = j; y < j+3; y++)
+                    sum += a[x][y];
+
+            if(sum < minSum)
+                minSum = sum;
+        }
+
+    printf("Min sum: %d\n", minSum);
+}
+
+
+void zad8() {
+    int n;
+    scanf("%d", &n);
+
+    int *arr = malloc(n * sizeof(int));
+
+    for(int i = 0; i < n; i++)
+        scanf("%d", &arr[i]);
+
+    int pos, val;
+    scanf("%d %d", &pos, &val);
+
+    n++;
+    arr = realloc(arr, n * sizeof(int));
+
+    for(int i = n-1; i > pos; i--)
+        arr[i] = arr[i-1];
+
+    arr[pos] = val;
+
+    for(int i = 0; i < n; i++)
+        printf("%d ", arr[i]);
+
+    free(arr);
+}
+
+
+void zad9() {
+    printf("No task here\n");
+}
+
+
+int main() {
+    int answer;
+
+    printf("vyvedi zadacha\n");
+    scanf("%d", &answer);
+
+    switch(answer){
+        case 1: zad1(); break;
+        case 2: zad2(); break;
+        case 3: zad3(); break;
+        case 4: zad4(); break;
+        case 5: zad5(); break;
+        case 6: zad6(); break;
+        case 7: zad7(); break;
+        case 8: zad8(); break;
+        case 9: zad9(); break;
+        default:
+            printf("nqma takava zad");
+    }
+
+    return 0;
+}
